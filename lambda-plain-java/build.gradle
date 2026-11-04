@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+group = 'lambda.plain'
+version = '0.0.1'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.amazonaws:aws-lambda-java-core:1.2.3'
+    implementation platform('software.amazon.awssdk:bom:2.29.52')
+    implementation 'software.amazon.awssdk:dynamodb-enhanced'
+    implementation 'software.amazon.awssdk:url-connection-client'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Lambda deployment zip: classes at root, dependency jars in lib/
+tasks.register('buildZip', Zip) {
+    from tasks.named('compileJava')
+    from tasks.named('processResources')
+    into('lib') {
+        from configurations.runtimeClasspath
+    }
+}
+tasks.named('build') { dependsOn 'buildZip' }
