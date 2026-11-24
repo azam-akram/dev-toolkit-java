@@ -41,3 +41,5 @@ out/
 *.crc32
 *TOC.txt
 *.meta
+
+exercise/
